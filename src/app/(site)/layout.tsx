@@ -1,7 +1,8 @@
+import type { Metadata } from "next";
+import { SiteEffects } from "@/components/site/site-effects";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import { getSiteProfile } from "@/lib/public-queries/profile";
-import type { Metadata } from "next";
 import { getSeo } from "@/lib/public-queries/seo";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -42,6 +43,7 @@ export default async function SiteLayout({
             lang="en"
             className="site bg-s-bg text-s-fg flex min-h-dvh flex-col font-sans"
         >
+            <SiteEffects />
             <SiteNav brand={profile?.shortName || "Yogi Winata"} />
             <main className="flex-1">{children}</main>
             <SiteFooter />
