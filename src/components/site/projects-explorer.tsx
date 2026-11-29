@@ -81,7 +81,11 @@ export function ProjectsExplorer({ projects }: { projects: ProjectSummary[] }) {
                             } as CSSProperties
                         }
                     >
-                        <ProjectCard project={project} wide={false} />
+                        <ProjectCard
+                            project={project}
+                            wide={false}
+                            eager={i < 3}
+                        />
                     </div>
                 ))}
             </div>
