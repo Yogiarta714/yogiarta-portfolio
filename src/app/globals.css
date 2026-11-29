@@ -647,6 +647,18 @@ body:has(> .site) {
     background: linear-gradient(90deg, var(--s-accent), var(--s-pop));
     pointer-events: none;
 }
+.s-prose {
+    color: color-mix(in srgb, var(--s-fg) 82%, var(--s-muted));
+    font-size: 18px;
+    line-height: 1.7;
+}
+.s-prose h2 {
+    font-size: 28px;
+}
+.s-prose p,
+.s-prose li {
+    max-width: 66ch;
+}
 [data-site-nav] {
     transition-property:
         translate, background-color, border-color, box-shadow, backdrop-filter,
