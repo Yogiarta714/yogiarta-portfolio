@@ -1,12 +1,12 @@
 import Link from "next/link";
-import type { HomeProject } from "@/lib/public-queries/projects";
+import type { ProjectSummary } from "@/lib/public-queries/projects";
 import { initialsOf } from "@/lib/site-format";
 
 export function ProjectCard({
     project,
     wide,
 }: {
-    project: HomeProject;
+    project: ProjectSummary;
     wide: boolean;
 }) {
     const href = `/projects/${project.slug}`;
@@ -45,9 +45,11 @@ export function ProjectCard({
                 className={`flex min-w-0 flex-col gap-3.5 ${wide ? "md:flex-[1_1_44%] md:justify-center" : ""}`}
             >
                 <div className="text-s-muted flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono text-xs">
-                    <span className="bg-s-accent text-s-on-accent rounded-full px-2.5 py-0.5 text-[11px]">
-                        Featured
-                    </span>
+                    {project.isFeatured && (
+                        <span className="bg-s-accent text-s-on-accent rounded-full px-2.5 py-0.5 text-[11px]">
+                            Featured
+                        </span>
+                    )}
                     <span>
                         {project.category} · {project.year}
                     </span>

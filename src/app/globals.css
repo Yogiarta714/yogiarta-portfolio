@@ -492,7 +492,10 @@ body:has(> .site) {
     border-radius: 9999px;
     background: var(--s-bg);
     border: 2px solid var(--s-line);
-    transition: border-color 0.4s, box-shadow 0.4s, transform 0.5s var(--s-ease);
+    transition:
+        border-color 0.4s,
+        box-shadow 0.4s,
+        transform 0.5s var(--s-ease);
 }
 .tl-dot::after {
     content: "";
@@ -523,6 +526,116 @@ body:has(> .site) {
     width: 8px;
     height: 1px;
     background: var(--s-accent);
+}
+.s-prose {
+    color: var(--s-muted);
+    font-size: 17px;
+    line-height: 1.7;
+}
+.s-prose > * + * {
+    margin-top: 1rem;
+}
+.s-prose > :first-child {
+    margin-top: 0;
+}
+.s-prose h2 {
+    margin-top: 2.4rem;
+    font-family: var(--font-bricolage), sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--s-fg);
+}
+.s-prose h3 {
+    margin-top: 1.8rem;
+    font-family: var(--font-bricolage), sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--s-fg);
+}
+.s-prose p,
+.s-prose li {
+    max-width: 68ch;
+}
+.s-prose ul,
+.s-prose ol {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding-left: 1.3rem;
+}
+.s-prose ul {
+    list-style: disc;
+}
+.s-prose ol {
+    list-style: decimal;
+}
+.s-prose li::marker {
+    color: var(--s-accent);
+}
+.s-prose strong {
+    color: var(--s-fg);
+    font-weight: 600;
+}
+.s-prose a {
+    color: var(--s-fg);
+    text-decoration: underline;
+    text-decoration-color: var(--s-pop);
+    text-underline-offset: 3px;
+}
+.s-prose a:hover {
+    color: var(--s-pop);
+}
+.s-prose code {
+    padding: 2px 7px;
+    border: 1px solid var(--s-line);
+    border-radius: 6px;
+    background: var(--s-surface2);
+    color: var(--s-fg);
+    font-family: var(--font-jetbrains-mono), monospace;
+    font-size: 0.9em;
+}
+.s-prose pre {
+    overflow-x: auto;
+    padding: 16px 18px;
+    border: 1px solid var(--s-line);
+    border-radius: 16px;
+    background: var(--s-surface2);
+    font-size: 14px;
+    line-height: 1.6;
+}
+.s-prose pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+}
+.s-prose blockquote {
+    padding-left: 1rem;
+    border-left: 3px solid var(--s-accent);
+    color: var(--s-fg);
+}
+.s-prose hr {
+    border: 0;
+    border-top: 1px solid var(--s-line);
+}
+.s-prose .s-table {
+    overflow-x: auto;
+}
+.s-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+.s-prose th,
+.s-prose td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--s-line);
+    text-align: left;
+}
+.s-prose th {
+    color: var(--s-fg);
+    font-weight: 600;
 }
 
 /* muncul saat di-scroll */
