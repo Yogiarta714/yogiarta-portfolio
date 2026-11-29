@@ -2,6 +2,7 @@ import Link from "next/link";
 import { siteButton } from "@/components/site/button-styles";
 import { Container } from "@/components/site/container";
 import { Markdown } from "@/components/site/markdown";
+import { SiteImage } from "@/components/site/site-image";
 import type { ProjectDetailData } from "@/lib/public-queries/projects";
 import { initialsOf } from "@/lib/site-format";
 
@@ -53,15 +54,16 @@ export function ProjectDetail({ project }: { project: ProjectDetailData }) {
                 {project.summary}
             </p>
 
-            <div className="border-s-line bg-s-surface2 mt-9 aspect-16/8 overflow-hidden rounded-[26px] border">
+            <div className="border-s-line bg-s-surface2 relative mt-9 aspect-16/8 overflow-hidden rounded-[26px] border">
                 {project.thumbUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <SiteImage
                         src={project.thumbUrl}
                         alt={project.thumbAlt ?? project.title}
+                        fill
+                        sizes="(min-width: 1280px) 1200px, 100vw"
+                        loading="eager"
                         fetchPriority="high"
-                        decoding="async"
-                        className="size-full object-cover"
+                        className="object-cover"
                     />
                 ) : (
                     <div
@@ -102,25 +104,18 @@ export function ProjectDetail({ project }: { project: ProjectDetailData }) {
                                                 href={item.url}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="border-s-line bg-s-surface2 block overflow-hidden rounded-2xl border"
+                                                className="border-s-line bg-s-surface2 relative block aspect-16/10 overflow-hidden rounded-2xl border"
                                             >
-                                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                <img
+                                                <SiteImage
                                                     src={item.url}
                                                     alt={
                                                         item.alt ??
                                                         item.caption ??
                                                         `${project.title}, image ${i + 1}`
                                                     }
-                                                    width={
-                                                        item.width ?? undefined
-                                                    }
-                                                    height={
-                                                        item.height ?? undefined
-                                                    }
-                                                    loading="lazy"
-                                                    decoding="async"
-                                                    className="aspect-16/10 size-full object-cover transition-transform duration-500 hover:scale-105"
+                                                    fill
+                                                    sizes="(min-width: 640px) 50vw, 100vw"
+                                                    className="object-cover transition-transform duration-500 hover:scale-105"
                                                 />
                                             </a>
                                             {item.caption && (
