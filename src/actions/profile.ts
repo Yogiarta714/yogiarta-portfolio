@@ -1,7 +1,7 @@
 "use server";
 
 import { inArray, sql } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { db } from "@/db";
 import { media, profile } from "@/db/schema";
 import {
@@ -101,6 +101,7 @@ export async function saveProfileAction(
         return fail("DATABASE", "Gagal menyimpan. Coba lagi sebentar lagi.");
     }
 
+    updateTag("site");
     revalidatePath("/");
     revalidatePath("/admin/profile");
     return ok(null);

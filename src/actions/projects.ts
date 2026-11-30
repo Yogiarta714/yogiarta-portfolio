@@ -1,7 +1,7 @@
 "use server";
 
 import { and, asc, eq, inArray, max, notInArray, sql } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { db } from "@/db";
 import {
     media,
@@ -32,6 +32,7 @@ const invalidId = () => fail("VALIDATION", "Id tidak valid.");
 const notFound = () => fail("VALIDATION", "Proyek tidak ditemukan.");
 
 function revalidateAll() {
+    updateTag("site");
     revalidatePath("/admin/projects");
     revalidatePath("/");
     revalidatePath("/projects", "layout");
