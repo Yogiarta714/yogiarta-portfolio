@@ -17,7 +17,7 @@ export function ConfirmDelete({
     const dialogRef = useRef<HTMLDialogElement>(null);
     const titleId = useId();
     const descId = useId();
-    const { pending, error, run, reset } = useAction();
+    const { pending, error, run, reset } = useAction(`“${name}” dihapus.`);
 
     function open() {
         reset();

@@ -8,6 +8,7 @@ import { GalleryEditor } from "@/components/admin/gallery-editor";
 import { MediaPicker } from "@/components/admin/media-picker";
 import { Button } from "@/components/ui/button";
 import { Markdown } from "@/components/site/markdown";
+import { useToast } from "@/components/admin/toast";
 import { withCaseStudyTemplate } from "@/lib/project-template";
 import type { ActionError } from "@/lib/action-result";
 import type { CategoryRow, TechnologyRow } from "@/lib/admin-queries/skills";
@@ -128,6 +129,7 @@ export function ProjectForm({
     categorySuggestions: string[];
 }) {
     const router = useRouter();
+    const toast = useToast();
     const [values, setValues] = useState<ProjectFormValues>(initial);
     const [slugTouched, setSlugTouched] = useState(mode === "edit");
     const [savedJson, setSavedJson] = useState(() => JSON.stringify(initial));
@@ -187,13 +189,27 @@ export function ProjectForm({
             if (!result.ok) {
                 setPreviewing(false);
                 setError(result.error);
+                toast.error(result.error.message);
                 return;
             }
             setSavedJson(snapshot);
             setJustSaved(true);
+            toast.success(
+                mode === "new" ? "Proyek dibuat." : "Perubahan disimpan.",
+            );
             if (mode === "new")
                 router.replace(`/admin/projects/${result.data.id}`);
         });
+    }
+
+    /** Kembalikan semua isian ke keadaan terakhir yang tersimpan */
+    function discard() {
+        setValues(JSON.parse(savedJson) as ProjectFormValues);
+        setSlugTouched(mode === "edit");
+        setError(null);
+        setJustSaved(false);
+        setPreviewing(false);
+        toast.success("Perubahan dibatalkan.");
     }
 
     const slugChanged = mode === "edit" && values.slug !== initial.slug;
@@ -442,13 +458,23 @@ export function ProjectForm({
                                 : "Belum ada perubahan"}
                     </p>
                 )}
-                <Button type="submit" disabled={pending || !dirty}>
-                    {pending
-                        ? "Menyimpan..."
-                        : mode === "new"
-                          ? "Buat proyek"
-                          : "Simpan perubahan"}
-                </Button>
+                <div className="flex items-center gap-2">
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        disabled={pending || !dirty}
+                        onClick={discard}
+                    >
+                        Batalkan
+                    </Button>
+                    <Button type="submit" disabled={pending || !dirty}>
+                        {pending
+                            ? "Menyimpan..."
+                            : mode === "new"
+                              ? "Buat proyek"
+                              : "Simpan perubahan"}
+                    </Button>
+                </div>
             </div>
         </form>
     );

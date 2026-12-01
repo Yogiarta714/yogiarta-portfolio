@@ -5,6 +5,7 @@ import { saveProfileAction } from "@/actions/profile";
 import { Button } from "@/components/ui/button";
 import { Field, Section } from "@/components/admin/form-kit";
 import { MediaPicker } from "@/components/admin/media-picker";
+import { useToast } from "@/components/admin/toast";
 import type { ActionResult } from "@/lib/action-result";
 import type { ProfileValues } from "@/lib/validators/profile";
 import type { MediaItem } from "@/lib/media-rules";
@@ -23,19 +24,31 @@ export function ProfileForm({
 
     // Nilai disimpan di state agar tidak terhapus saat validasi gagal
     const [values, setValues] = useState<ProfileValues>(initial);
-    // Mencatat hasil mana yang sudah diedit setelahnya, untuk menyembunyikan "Tersimpan"
     const [editedAfter, setEditedAfter] = useState<ActionResult | undefined>();
 
-    const error = state && !state.ok ? state.error : null;
+    const toast = useToast();
+    // Hasil galat yang sudah dibersihkan lewat tombol Batalkan
+    const [clearedState, setClearedState] = useState<
+        ActionResult | undefined
+    >();
+
+    const error =
+        state && !state.ok && clearedState !== state ? state.error : null;
     const saved = state?.ok === true && editedAfter !== state;
 
     useEffect(() => {
-        if (!state || state.ok || !state.error.fields) return;
+        if (!state) return;
+        if (state.ok) {
+            toast.success("Perubahan disimpan.");
+            return;
+        }
+        toast.error(state.error.message);
+        if (!state.error.fields) return;
         const first = Object.keys(state.error.fields).find(
             (key) => state.error.fields?.[key]?.length,
         );
         if (first) document.getElementById(first)?.focus();
-    }, [state]);
+    }, [state, toast]);
 
     const bind = (name: keyof ProfileValues) => ({
         name,
@@ -59,6 +72,14 @@ export function ProfileForm({
     const dirty = (Object.keys(initial) as (keyof ProfileValues)[]).some(
         (key) => values[key] !== initial[key],
     );
+
+    /** Kembalikan semua isian ke data yang tersimpan. */
+    function discard() {
+        setValues(initial);
+        setEditedAfter(state);
+        setClearedState(state);
+        toast.success("Perubahan dibatalkan.");
+    }
 
     return (
         <form action={formAction} className="space-y-6" noValidate>
@@ -206,9 +227,20 @@ export function ProfileForm({
                                 : "Belum ada perubahan"}
                     </p>
                 )}
-                <Button type="submit" disabled={pending || !dirty}>
-                    {pending ? "Menyimpan..." : "Simpan perubahan"}
-                </Button>
+
+                <div className="flex items-center gap-2">
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        disabled={pending || !dirty}
+                        onClick={discard}
+                    >
+                        Batalkan
+                    </Button>
+                    <Button type="submit" disabled={pending || !dirty}>
+                        {pending ? "Menyimpan..." : "Simpan perubahan"}
+                    </Button>
+                </div>
             </div>
         </form>
     );

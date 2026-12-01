@@ -8,6 +8,7 @@ import {
 import { Field } from "@/components/admin/form-kit";
 import { MediaPicker } from "@/components/admin/media-picker";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/admin/toast";
 import type { ActionError } from "@/lib/action-result";
 import type { CertificateFormValues } from "@/lib/credentials-form";
 import type { MediaItem } from "@/lib/media-rules";
@@ -28,6 +29,7 @@ export function CertificateForm({
     const [values, setValues] = useState<CertificateFormValues>(initial);
     const [error, setError] = useState<ActionError | null>(null);
     const [pending, startTransition] = useTransition();
+    const toast = useToast();
 
     const err = (key: string) => error?.fields?.[key]?.[0];
 
@@ -66,6 +68,9 @@ export function CertificateForm({
                 setError(result.error);
                 return;
             }
+            toast.success(
+                id ? "Sertifikat diperbarui." : "Sertifikat ditambahkan.",
+            );
             onDone();
         });
     }

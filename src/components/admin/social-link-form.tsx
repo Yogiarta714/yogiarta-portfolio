@@ -7,6 +7,7 @@ import {
 } from "@/actions/social-links";
 import { Field, SelectField } from "@/components/admin/form-kit";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/admin/toast";
 import type { ActionError } from "@/lib/action-result";
 import type { SocialLinkFormValues } from "@/lib/social-links-form";
 import { SOCIAL_PLATFORMS } from "@/lib/validators/social-links";
@@ -23,6 +24,7 @@ export function SocialLinkForm({
     const [values, setValues] = useState<SocialLinkFormValues>(initial);
     const [error, setError] = useState<ActionError | null>(null);
     const [pending, startTransition] = useTransition();
+    const toast = useToast();
 
     const err = (key: string) => error?.fields?.[key]?.[0];
 
@@ -52,6 +54,7 @@ export function SocialLinkForm({
                 setError(result.error);
                 return;
             }
+            toast.success(id ? "Tautan diperbarui." : "Tautan ditambahkan.");
             onDone();
         });
     }
