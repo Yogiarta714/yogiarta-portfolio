@@ -15,5 +15,5 @@ export const adminNavItems: AdminNavItem[] = [
     { label: "Prestasi", href: "/admin/achievements", ready: true },
     { label: "Tautan sosial", href: "/admin/social-links", ready: true },
     { label: "Media", href: "/admin/media", ready: true },
-    { label: "Pengaturan", href: "/admin/settings", ready: false },
+    { label: "Pengaturan", href: "/admin/settings", ready: true },
 ];

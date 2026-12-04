@@ -7,6 +7,7 @@ import {
 } from "@/actions/credentials";
 import { Field } from "@/components/admin/form-kit";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/admin/toast";
 import type { ActionError } from "@/lib/action-result";
 import type { AchievementFormValues } from "@/lib/credentials-form";
 
@@ -38,6 +39,7 @@ export function AchievementForm({
     const [values, setValues] = useState<AchievementFormValues>(initial);
     const [error, setError] = useState<ActionError | null>(null);
     const [pending, startTransition] = useTransition();
+    const toast = useToast();
 
     const err = (key: string) => error?.fields?.[key]?.[0];
 
@@ -75,6 +77,9 @@ export function AchievementForm({
                 setError(result.error);
                 return;
             }
+            toast.success(
+                id ? "Prestasi diperbarui." : "Prestasi ditambahkan.",
+            );
             onDone();
         });
     }

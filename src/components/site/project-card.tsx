@@ -1,13 +1,16 @@
 import Link from "next/link";
+import { SiteImage } from "@/components/site/site-image";
 import type { ProjectSummary } from "@/lib/public-queries/projects";
 import { initialsOf } from "@/lib/site-format";
 
 export function ProjectCard({
     project,
     wide,
+    eager = false,
 }: {
     project: ProjectSummary;
     wide: boolean;
+    eager?: boolean;
 }) {
     const href = `/projects/${project.slug}`;
 
@@ -18,18 +21,23 @@ export function ProjectCard({
             }`}
         >
             <div
-                className={`border-s-line bg-s-surface2 aspect-16/10 min-w-0 overflow-hidden rounded-2xl border ${
+                className={`border-s-line bg-s-surface2 relative aspect-16/10 min-w-0 overflow-hidden rounded-2xl border ${
                     wide ? "md:flex-[1_1_52%]" : ""
                 }`}
             >
                 {project.thumbUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <SiteImage
                         src={project.thumbUrl}
                         alt={project.thumbAlt ?? project.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        fill
+                        sizes={
+                            wide
+                                ? "(min-width: 768px) 600px, 100vw"
+                                : "(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                        }
+                        loading={eager ? "eager" : "lazy"}
+                        fetchPriority={eager ? "high" : "auto"}
+                        className="object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                 ) : (
                     <div

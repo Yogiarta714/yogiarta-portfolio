@@ -68,6 +68,8 @@ export function ProjectsExplorer({ projects }: { projects: ProjectSummary[] }) {
                 </div>
             )}
 
+            <h2 className="sr-only">Project list</h2>
+
             <div className="mt-7 grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-5">
                 {visible.map((project, i) => (
                     <div
@@ -79,7 +81,11 @@ export function ProjectsExplorer({ projects }: { projects: ProjectSummary[] }) {
                             } as CSSProperties
                         }
                     >
-                        <ProjectCard project={project} wide={false} />
+                        <ProjectCard
+                            project={project}
+                            wide={false}
+                            eager={i < 3}
+                        />
                     </div>
                 ))}
             </div>

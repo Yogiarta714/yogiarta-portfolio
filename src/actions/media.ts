@@ -7,7 +7,7 @@ import { db } from "@/db";
 import { media } from "@/db/schema";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { getAdmin } from "@/lib/auth/require-admin";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { findMediaUsage, toMediaItem } from "@/lib/admin-queries/media";
 import {
     PATHNAME_PATTERN,
@@ -146,6 +146,7 @@ export async function deleteMediaAction(id: string): Promise<ActionResult> {
         );
     }
 
+    updateTag("site");
     revalidatePath("/admin/media");
     revalidatePath("/admin/profile");
     return ok(null);

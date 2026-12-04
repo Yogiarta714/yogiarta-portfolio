@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AdminFrame } from "@/components/admin/admin-frame";
 import { AdminFrameSkeleton } from "@/components/admin/admin-frame-skeleton";
+import { ToastProvider } from "@/components/admin/toast";
 import { requireAdmin } from "@/lib/auth/require-admin";
 
 async function AuthenticatedFrame({ children }: { children: React.ReactNode }) {
@@ -14,8 +15,10 @@ export default function ProtectedAdminLayout({
     children: React.ReactNode;
 }) {
     return (
-        <Suspense fallback={<AdminFrameSkeleton />}>
-            <AuthenticatedFrame>{children}</AuthenticatedFrame>
-        </Suspense>
+        <ToastProvider>
+            <Suspense fallback={<AdminFrameSkeleton />}>
+                <AuthenticatedFrame>{children}</AuthenticatedFrame>
+            </Suspense>
+        </ToastProvider>
     );
 }

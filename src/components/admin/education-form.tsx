@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { createEducationAction, updateEducationAction } from "@/actions/career";
 import { Field } from "@/components/admin/form-kit";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/admin/toast";
 import type { ActionError } from "@/lib/action-result";
 import { toEducationInput, type EducationFormValues } from "@/lib/career-form";
 
@@ -27,6 +28,7 @@ export function EducationForm({
     const [values, setValues] = useState<EducationFormValues>(initial);
     const [error, setError] = useState<ActionError | null>(null);
     const [pending, startTransition] = useTransition();
+    const toast = useToast();
 
     const err = (key: string) => error?.fields?.[key]?.[0];
 
@@ -65,6 +67,9 @@ export function EducationForm({
                 setError(result.error);
                 return;
             }
+            toast.success(
+                id ? "Pendidikan diperbarui." : "Pendidikan ditambahkan.",
+            );
             onDone();
         });
     }

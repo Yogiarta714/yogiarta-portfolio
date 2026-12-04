@@ -1,7 +1,7 @@
 "use server";
 
 import { and, asc, eq, isNull, max } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { db } from "@/db";
 import {
     projects,
@@ -29,6 +29,7 @@ async function guard(): Promise<ActionResult | null> {
 }
 
 function done(): ActionResult {
+    updateTag("site");
     revalidatePath("/admin/skills");
     revalidatePath("/");
     return ok(null);

@@ -7,6 +7,9 @@ import { Field, Section, SelectField } from "@/components/admin/form-kit";
 import { GalleryEditor } from "@/components/admin/gallery-editor";
 import { MediaPicker } from "@/components/admin/media-picker";
 import { Button } from "@/components/ui/button";
+import { Markdown } from "@/components/site/markdown";
+import { useToast } from "@/components/admin/toast";
+import { withCaseStudyTemplate } from "@/lib/project-template";
 import type { ActionError } from "@/lib/action-result";
 import type { CategoryRow, TechnologyRow } from "@/lib/admin-queries/skills";
 import type { MediaItem } from "@/lib/media-rules";
@@ -126,12 +129,14 @@ export function ProjectForm({
     categorySuggestions: string[];
 }) {
     const router = useRouter();
+    const toast = useToast();
     const [values, setValues] = useState<ProjectFormValues>(initial);
     const [slugTouched, setSlugTouched] = useState(mode === "edit");
     const [savedJson, setSavedJson] = useState(() => JSON.stringify(initial));
     const [justSaved, setJustSaved] = useState(false);
     const [error, setError] = useState<ActionError | null>(null);
     const [pending, startTransition] = useTransition();
+    const [previewing, setPreviewing] = useState(false);
 
     const json = JSON.stringify(values);
     const dirty = json !== savedJson;
@@ -182,14 +187,29 @@ export function ProjectForm({
                 toActionInput(values),
             );
             if (!result.ok) {
+                setPreviewing(false);
                 setError(result.error);
+                toast.error(result.error.message);
                 return;
             }
             setSavedJson(snapshot);
             setJustSaved(true);
+            toast.success(
+                mode === "new" ? "Proyek dibuat." : "Perubahan disimpan.",
+            );
             if (mode === "new")
                 router.replace(`/admin/projects/${result.data.id}`);
         });
+    }
+
+    /** Kembalikan semua isian ke keadaan terakhir yang tersimpan */
+    function discard() {
+        setValues(JSON.parse(savedJson) as ProjectFormValues);
+        setSlugTouched(mode === "edit");
+        setError(null);
+        setJustSaved(false);
+        setPreviewing(false);
+        toast.success("Perubahan dibatalkan.");
     }
 
     const slugChanged = mode === "edit" && values.slug !== initial.slug;
@@ -231,6 +251,7 @@ export function ProjectForm({
                     multiline
                     rows={3}
                     max={300}
+                    hint="Tampil besar di bawah judul halaman detail. Sekitar 140-200 karakter paling enak dibaca."
                     {...text("summary")}
                 />
                 <div className="grid gap-5 sm:grid-cols-2">
@@ -239,7 +260,7 @@ export function ProjectForm({
                             label="Kategori"
                             required
                             list="project-categories"
-                            hint="Ketik bebas, atau pilih dari saran."
+                            hint="Ketik bebas, atau pilih dari saran. Filter di situs tidak membedakan huruf besar dan kecil."
                             {...text("category")}
                         />
                         <datalist id="project-categories">
@@ -278,15 +299,71 @@ export function ProjectForm({
                 />
             </Section>
 
-            <Section title="Deskripsi">
-                <Field
-                    label="Deskripsi lengkap"
-                    multiline
-                    rows={12}
-                    max={20000}
-                    hint="Boleh memakai Markdown. Pratinjau menyusul."
-                    {...text("descriptionMd")}
-                />
+            <Section
+                title="Deskripsi"
+                description="Studi kasus proyek. Tulis dalam Markdown dan bahasa Inggris, karena halaman situs berbahasa Inggris."
+            >
+                <div className="flex flex-wrap items-center gap-2">
+                    <div
+                        role="group"
+                        aria-label="Mode deskripsi"
+                        className="inline-flex gap-0.5 rounded-lg border p-0.5"
+                    >
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant={previewing ? "ghost" : "secondary"}
+                            aria-pressed={!previewing}
+                            onClick={() => setPreviewing(false)}
+                        >
+                            Tulis
+                        </Button>
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant={previewing ? "secondary" : "ghost"}
+                            aria-pressed={previewing}
+                            onClick={() => setPreviewing(true)}
+                        >
+                            Pratinjau
+                        </Button>
+                    </div>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                            set(
+                                "descriptionMd",
+                                withCaseStudyTemplate(values.descriptionMd),
+                            );
+                            setPreviewing(false);
+                        }}
+                    >
+                        Sisipkan kerangka studi kasus
+                    </Button>
+                </div>
+
+                {previewing ? (
+                    <div className="site bg-s-bg text-s-fg min-h-48 rounded-xl border p-5">
+                        {values.descriptionMd.trim() ? (
+                            <Markdown source={values.descriptionMd} />
+                        ) : (
+                            <p className="text-muted-foreground text-sm">
+                                Belum ada isi untuk dipratinjau.
+                            </p>
+                        )}
+                    </div>
+                ) : (
+                    <Field
+                        label="Deskripsi lengkap"
+                        multiline
+                        rows={12}
+                        max={20000}
+                        hint="Judul ## menjadi daftar isi “On this page” di halaman detail (muncul kalau ada minimal tiga judul). Gambar tidak ditampilkan dari Markdown: pakai Thumbnail dan Galeri."
+                        {...text("descriptionMd")}
+                    />
+                )}
             </Section>
 
             <Section title="Tautan">
@@ -321,7 +398,7 @@ export function ProjectForm({
 
             <Section
                 title="Galeri"
-                description="Gambar tambahan yang tampil di halaman detail, sesuai urutan di sini."
+                description="Gambar tambahan di halaman detail, sesuai urutan di sini. Keterangan tampil di bawah gambar dan di tampilan besar. Gambar yang sama dengan thumbnail tidak diulang di galeri."
             >
                 <div id="gallery" tabIndex={-1} className="outline-none">
                     <GalleryEditor
@@ -381,13 +458,23 @@ export function ProjectForm({
                                 : "Belum ada perubahan"}
                     </p>
                 )}
-                <Button type="submit" disabled={pending || !dirty}>
-                    {pending
-                        ? "Menyimpan..."
-                        : mode === "new"
-                          ? "Buat proyek"
-                          : "Simpan perubahan"}
-                </Button>
+                <div className="flex items-center gap-2">
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        disabled={pending || !dirty}
+                        onClick={discard}
+                    >
+                        Batalkan
+                    </Button>
+                    <Button type="submit" disabled={pending || !dirty}>
+                        {pending
+                            ? "Menyimpan..."
+                            : mode === "new"
+                              ? "Buat proyek"
+                              : "Simpan perubahan"}
+                    </Button>
+                </div>
             </div>
         </form>
     );

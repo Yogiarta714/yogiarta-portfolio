@@ -1,6 +1,7 @@
 import { Fragment, type CSSProperties } from "react";
 import { siteButton } from "@/components/site/button-styles";
 import { Container } from "@/components/site/container";
+import { SiteImage } from "@/components/site/site-image";
 import { parseHeroTitle, stripHeroMarkers } from "@/lib/hero-title";
 import type { SiteProfile, SocialLinkItem } from "@/lib/public-queries/profile";
 
@@ -148,15 +149,14 @@ export function Hero({
                 >
                     <div className="s-stripes border-s-line relative aspect-4/5 overflow-hidden rounded-[26px] border">
                         {profile.avatarUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
+                            <SiteImage
                                 src={profile.avatarUrl}
                                 alt={profile.avatarAlt ?? profile.fullName}
-                                width={profile.avatarWidth ?? undefined}
-                                height={profile.avatarHeight ?? undefined}
+                                fill
+                                sizes="(min-width: 480px) 380px, 100vw"
+                                loading="eager"
                                 fetchPriority="high"
-                                decoding="async"
-                                className="absolute inset-0 size-full object-cover"
+                                className="object-cover"
                             />
                         ) : (
                             <span className="text-s-muted absolute top-3.5 left-4 font-mono text-xs">

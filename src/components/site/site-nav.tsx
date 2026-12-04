@@ -25,7 +25,10 @@ export function SiteNav({ brand }: { brand: string }) {
     }, [open]);
 
     return (
-        <header className="pointer-events-none fixed inset-x-0 top-3.5 z-50 flex justify-center px-4">
+        <header
+            data-site-nav
+            className="pointer-events-none fixed inset-x-0 top-3.5 z-50 flex justify-center px-4"
+        >
             <nav
                 aria-label="Main"
                 className="border-s-line bg-s-nav pointer-events-auto relative flex max-w-full items-center gap-1.5 rounded-full border py-1.5 pr-1.5 pl-4 shadow-lg backdrop-blur-md"

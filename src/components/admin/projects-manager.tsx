@@ -24,14 +24,16 @@ function RowAction({
     action,
     variant = "ghost",
     pressed,
+    successMessage,
 }: {
     label: string;
     ariaLabel: string;
     action: () => Promise<ActionResult>;
     variant?: "ghost" | "secondary";
     pressed?: boolean;
+    successMessage: string;
 }) {
-    const { pending, error, run } = useAction();
+    const { pending, error, run } = useAction(successMessage);
     return (
         <div className="space-y-1">
             <Button
@@ -155,6 +157,11 @@ function ProjectRow({
                         }
                         variant={project.isFeatured ? "secondary" : "ghost"}
                         pressed={project.isFeatured}
+                        successMessage={
+                            project.isFeatured
+                                ? "Status unggulan dicabut."
+                                : "Dijadikan proyek unggulan."
+                        }
                         action={() =>
                             setProjectFeaturedAction(
                                 project.id,
@@ -168,6 +175,11 @@ function ProjectRow({
                             published
                                 ? `Tarik ${project.title} ke draft`
                                 : `Terbitkan ${project.title}`
+                        }
+                        successMessage={
+                            published
+                                ? "Proyek ditarik ke draft."
+                                : "Proyek diterbitkan."
                         }
                         action={() =>
                             setProjectStatusAction(

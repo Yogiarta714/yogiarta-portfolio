@@ -153,6 +153,7 @@ export async function getProjectBySlug(slug: string) {
     cacheTag("site");
 
     const thumb = alias(media, "thumb");
+    const neighborThumb = alias(media, "neighbor_thumb");
     const [row] = await db
         .select({
             id: projects.id,
@@ -167,6 +168,7 @@ export async function getProjectBySlug(slug: string) {
             demoUrl: projects.demoUrl,
             thumbUrl: thumb.blobUrl,
             thumbAlt: thumb.altText,
+            thumbnailMediaId: projects.thumbnailMediaId,
         })
         .from(projects)
         .leftJoin(thumb, eq(projects.thumbnailMediaId, thumb.id))
@@ -188,6 +190,7 @@ export async function getProjectBySlug(slug: string) {
         db
             .select({
                 id: projectMedia.id,
+                mediaId: projectMedia.mediaId,
                 url: media.blobUrl,
                 alt: media.altText,
                 caption: projectMedia.caption,
@@ -200,8 +203,17 @@ export async function getProjectBySlug(slug: string) {
             .orderBy(asc(projectMedia.sortOrder), asc(projectMedia.id)),
         // Urutan yang sama dengan halaman /projects, untuk tombol sebelum dan sesudah.
         db
-            .select({ slug: projects.slug, title: projects.title })
+            .select({
+                slug: projects.slug,
+                title: projects.title,
+                thumbUrl: neighborThumb.blobUrl,
+                thumbAlt: neighborThumb.altText,
+            })
             .from(projects)
+            .leftJoin(
+                neighborThumb,
+                eq(projects.thumbnailMediaId, neighborThumb.id),
+            )
             .where(eq(projects.status, "published"))
             .orderBy(
                 desc(projects.projectDate),
@@ -226,7 +238,7 @@ export async function getProjectBySlug(slug: string) {
         thumbUrl: row.thumbUrl,
         thumbAlt: row.thumbAlt,
         techs: techRows.map((t) => t.name),
-        gallery: galleryRows,
+        gallery: galleryRows.filter((g) => g.mediaId !== row.thumbnailMediaId),
         previous,
         next,
     };
