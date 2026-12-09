@@ -1,10 +1,10 @@
-# Yogi Winata — Personal Portfolio
+# Yogi Winata | Personal Portfolio
 
 A full-stack personal portfolio: a public website plus a private admin CMS, where every piece of public content (profile, skills, projects, experience, education, certificates, links) is stored in a database and edited from the browser, without touching code.
 
 Built as a learning project and as proof of full-stack skills: frontend, backend, database, authentication, server logic, deployment, and cloud services, all running on free tiers.
 
-- **Live site:** `https://yogiarta-portfolio.vercel.app/`
+- **Live site:** `<https://yogiarta-portfolio.vercel.app/>`
 - **Author:** Kadek Yogiarta Adi Winata ("Yogi Winata"), Informatics student at Universitas Udayana
 
 ---
@@ -154,7 +154,7 @@ Notes:
 ### Setup
 
 ```bash
-git clone <repo-url>
+git clone <[repo-url](https://github.com/Yogiarta714/yogiarta-portfolio.git)>
 cd yogiarta-portfolio
 pnpm install
 
